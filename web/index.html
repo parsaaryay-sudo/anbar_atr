@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیریت انبار عطر</title>
+  <link rel="stylesheet" href="vendor/vazirmatn.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="vendor/echarts.min.js"></script>
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 3h6v3H9z"/><path d="M10 6h4v2h-4z"/><rect x="5" y="8" width="14" height="13" rx="4"/>
+        </svg>
+      </div>
+      <h1 id="authTitle">ورود به انبار عطر</h1>
+      <p id="authSubtitle" class="muted">برای دسترسی به موجودی و تاریخچه، وارد حساب کاربری شوید.</p>
+      <form id="authForm" class="auth-form">
+        <label>نام کاربری<input type="text" id="authUser" required autocomplete="username" placeholder="مثلاً admin" /></label>
+        <label>رمز عبور<input type="password" id="authPass" required autocomplete="current-password" placeholder="حداقل ۴ کاراکتر" /></label>
+        <div id="authError" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-wine w-full" id="authSubmitBtn">ورود</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 3h6v3H9z"/><rect x="5" y="8" width="14" height="13" rx="4"/></svg></div>
+        <div class="brand-text"><h1>انبار عطر</h1><span id="sidebarBranch">شعبه پلاتین</span></div>
+      </div>
+      <nav class="nav" id="mainNav">
+        <button class="nav-item active" data-page="dashboard" type="button"><span class="nav-label">داشبورد</span></button>
+        <button class="nav-item" data-page="inout" type="button"><span class="nav-label">ورود / خروج</span></button>
+        <button class="nav-item" data-page="products" type="button"><span class="nav-label">محصولات</span><span class="nav-badge" id="alertBadge">۰</span></button>
+        <button class="nav-item" data-page="analytics" type="button"><span class="nav-label">تحلیل‌ها</span></button>
+        <button class="nav-item" data-page="data" type="button"><span class="nav-label">داده‌ها و اکسل</span></button>
+        <button class="nav-item" data-page="settings" type="button"><span class="nav-label">تنظیمات و تلگرام</span></button>
+      </nav>
+      <div class="sidebar-footer"><button class="collapse-btn" id="collapseBtn" type="button"><span class="sidebar-footer-text">جمع‌کردن منو</span></button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search-box"><input type="text" id="globalSearch" placeholder="جستجوی سریع نام عطر یا برند (Ctrl+K)..." /></div>
+        <div class="topbar-meta">
+          <div class="chip"><span id="jalaliDate">—</span></div>
+          <div class="chip"><strong id="clock">--:--</strong></div>
+          <button class="icon-btn" id="themeBtn" type="button" title="تغییر تم">🌓</button>
+          <button class="icon-btn" id="logoutBtn" type="button" title="خروج">⎋</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="page-dashboard" class="page active">
+          <div class="hero">
+            <div><h2 class="hero-title">نمای کلی انبار عطر</h2><div class="hero-sub">ذخیره‌سازی دقیق به گرم و نمایش به کیلوگرم با ۳ رقم اعشار</div></div>
+            <div class="hero-actions">
+              <button class="btn btn-ghost-light" id="btnQuickExport" type="button">خروجی اکسل</button>
+              <button class="btn btn-gold" id="btnQuickInOut" type="button">ثبت ورود / خروج</button>
+            </div>
+          </div>
+          <div class="kpi-grid" id="dashboardKpis"></div>
+          <div class="grid-2-1">
+            <div class="card"><div class="card-header"><div class="card-title">ورود و خروج ۱۴ روز اخیر</div><div class="chart-actions"><button class="mini-btn" data-save="chartDashFlow">ذخیره تصویر</button><button class="mini-btn" data-zoom="chartDashFlow">تمام‌صفحه</button></div></div><div id="chartDashFlow" class="chart-box"></div></div>
+            <div class="card"><div class="card-header"><div class="card-title">سهم برندها از موجودی</div><div class="chart-actions"><button class="mini-btn" data-save="chartDashBrand">ذخیره تصویر</button></div></div><div id="chartDashBrand" class="chart-box"></div></div>
+          </div>
+          <div class="grid-2-1">
+            <div class="card"><div class="card-header"><div class="card-title">۸ حرکت آخر انبار</div></div><div class="table-wrap"><table><thead><tr><th>زمان</th><th>نام عطر</th><th>برند</th><th>نوع</th><th>مقدار</th><th>مانده</th></tr></thead><tbody id="dashRecentBody"></tbody></table></div></div>
+            <div class="card"><div class="card-header"><div class="card-title">هشدار موجودی کالاها</div></div><div class="sub-label">تمام‌شده</div><div id="dashOutTags" class="tag-cloud"></div><div class="sub-label mt-16">کم‌موجودی</div><div id="dashLowTags" class="tag-cloud"></div></div>
+          </div>
+        </section>
+
+        <section id="page-inout" class="page">
+          <div class="grid-1-1">
+            <div class="card"><div class="card-header"><div class="card-title">ثبت ورود / خروج سریع</div></div>
+              <form id="inoutForm" class="stack-form">
+                <label>جستجو و انتخاب عطر<input type="text" id="inoutSearch" placeholder="تایپ نام عطر یا برند..." /><select id="inoutProductSelect" size="6" required></select></label>
+                <div class="row-2"><label>نوع عملیات<select id="inoutKind"><option value="OUT">خروج</option><option value="IN">ورود</option></select></label><label>مقدار (کیلوگرم)<input type="text" id="inoutQty" required placeholder="مثلاً 0.500" /></label></div>
+                <label>توضیح<input type="text" id="inoutNote" /></label>
+                <button type="submit" class="btn btn-wine">ثبت عملیات</button>
+              </form>
+            </div>
+            <div class="card"><div class="card-header"><div class="card-title">۶ عملیات آخر</div></div><div class="table-wrap"><table><thead><tr><th>زمان</th><th>نام عطر</th><th>نوع</th><th>مقدار</th><th>مانده</th></tr></thead><tbody id="inoutRecentBody"></tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="page-products" class="page">
+          <div class="card"><div class="card-header"><div class="card-title">مدیریت محصولات</div><div class="row-actions"><input type="text" id="prodSearch" class="inline-input" placeholder="جستجو..." /><button class="btn btn-wine" id="btnAddProduct" type="button">+ افزودن محصول</button></div></div><div class="table-wrap"><table><thead><tr><th>نام</th><th>برند</th><th>موجودی</th><th>حد هشدار</th><th>حجم</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="productsBody"></tbody></table></div><div class="pagination" id="productsPagination"></div></div>
+        </section>
+
+        <section id="page-analytics" class="page">
+          <div class="card filter-bar">
+            <div class="row-actions">
+              <label class="inline-label">بازهٔ زمانی: <select id="anDays"><option value="7">۷ روز</option><option value="30" selected>۳۰ روز</option><option value="90">۹۰ روز</option><option value="0">همه</option></select></label>
+              <label class="inline-check"><input type="checkbox" id="anIncludeAdj" /><span>شامل موجودی اولیه و اصلاح‌ها</span></label>
+              <button class="btn btn-wine btn-sm" id="btnApplyAnalytics" type="button">اعمال فیلتر</button>
+            </div>
+            <div class="tabs"><button class="tab-btn active" data-tab="stock">وضعیت موجودی</button><button class="tab-btn" data-tab="flow">گردش کالا</button><button class="tab-btn" data-tab="adv">تحلیل پیشرفته</button></div>
+          </div>
+          <div id="tab-stock" class="an-tab active">
+            <div class="grid-2-1"><div class="card"><div class="card-header"><div class="card-title">موجودی هر عطر</div><label class="inline-label">تعداد: <span id="topNLabel">۱۵</span><input type="range" id="anTopN" min="5" max="40" value="15" /></label></div><div id="chartAnStockBars" class="chart-box tall"></div></div><div class="card"><div class="card-header"><div class="card-title">وضعیت موجودی</div></div><div id="chartAnStatusPie" class="chart-box tall"></div></div></div>
+            <div class="grid-1-1 mt-18"><div class="card"><div class="card-header"><div class="card-title">سهم برندها</div></div><div id="chartAnBrandPie" class="chart-box"></div></div><div class="card"><div class="card-header"><div class="card-title">نقشهٔ درختی</div></div><div id="chartAnTreemap" class="chart-box"></div></div></div>
+            <div class="card mt-18"><div class="card-header"><div class="card-title">ارزش موجودی به تفکیک برند</div></div><div id="chartAnBrandValue" class="chart-box"></div></div>
+          </div>
+          <div id="tab-flow" class="an-tab">
+            <div class="card"><div class="card-header"><div class="card-title">ورود و خروج روزانه</div></div><div id="chartAnDailyFlow" class="chart-box"></div></div>
+            <div class="card mt-18"><div class="card-header"><div class="card-title">روند پله‌ای کل موجودی</div></div><div id="chartAnStepTrend" class="chart-box"></div></div>
+            <div class="grid-1-1 mt-18"><div class="card"><div class="card-header"><div class="card-title">۱۰ عطر با بیشترین خروج</div></div><div id="chartAnTopProdOut" class="chart-box"></div></div><div class="card"><div class="card-header"><div class="card-title">۱۰ برند با بیشترین خروج</div></div><div id="chartAnTopBrandOut" class="chart-box"></div></div></div>
+          </div>
+          <div id="tab-adv" class="an-tab">
+            <div class="card"><div class="card-header"><div class="card-title">نقشهٔ حرارتی خروج</div></div><div id="chartAnHeatmap" class="chart-box tall"></div></div>
+            <div class="grid-1-1 mt-18"><div class="card"><div class="card-header"><div class="card-title">تخمین روز تا اتمام موجودی</div></div><div id="chartAnDaysEmpty" class="chart-box"></div></div><div class="card"><div class="card-header"><div class="card-title">روند موجودی عطرهای انتخابی</div></div><div id="chartAnProdTrends" class="chart-box"></div></div></div>
+            <div class="card mt-18"><div class="card-header"><div class="card-title">کالاهای کم‌گردش</div><select id="anDormantDays"><option value="30">۳۰ روز</option><option value="60" selected>۶۰ روز</option><option value="90">۹۰ روز</option><option value="180">۱۸۰ روز</option></select></div><div class="table-wrap"><table><thead><tr><th>نام</th><th>برند</th><th>موجودی</th><th>آخرین خروج</th></tr></thead><tbody id="anDormantBody"></tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="page-data" class="page">
+          <div class="grid-1-1">
+            <div class="card"><div class="card-header"><div class="card-title">ورود دسته‌ای اکسل (سه‌ستونی)</div></div><button class="btn btn-gold" id="btnBatchExcel" type="button">انتخاب فایل اکسل سه‌ستونی</button><div id="batchPreview" class="mt-12"></div></div>
+            <div class="card"><div class="card-header"><div class="card-title">بازیابی از اکسل پشتیبان</div></div><button class="btn btn-wine" id="btnRestoreExcel" type="button">انتخاب فایل اکسل پشتیبان</button><div id="restorePreview" class="mt-12"></div></div>
+          </div>
+          <div class="card mt-18">
+            <div class="card-header"><div class="card-title">تاریخچه و عملیات</div><div class="row-actions"><button class="btn btn-teal btn-sm" id="btnManualBackup" type="button">پشتیبان‌گیری فوری</button><button class="btn btn-gold btn-sm" id="btnExportExcel" type="button">خروجی اکسل</button><button class="btn btn-wine btn-sm" id="btnSendTgReport" type="button">ارسال گزارش کامل به تلگرام</button><button class="btn btn-outline btn-sm" id="btnRetryUnsent" type="button">ارسال مجدد موارد ارسال‌نشده</button></div></div>
+            <div class="table-wrap mt-12"><table><thead><tr><th>زمان</th><th>نام</th><th>برند</th><th>نوع</th><th>مقدار</th><th>مانده</th><th>توضیح</th><th>تلگرام</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+            <div class="pagination" id="historyPagination"></div>
+          </div>
+        </section>
+
+        <section id="page-settings" class="page">
+          <div class="grid-1-1">
+            <div class="card"><div class="card-header"><div class="card-title">تنظیمات تلگرام و شعبه</div></div>
+              <form id="settingsForm" class="stack-form">
+                <label>نام شعبه<input type="text" id="setBranch" /></label>
+                <label>توکن ربات<div class="row-actions"><input type="password" id="setToken" /><button class="btn btn-outline btn-sm" type="button" id="btnToggleToken">نمایش</button></div></label>
+                <label>Chat IDها (هر خط یکی)<textarea id="setChatIds" rows="3"></textarea></label>
+                <label>پروکسی اختیاری<input type="text" id="setProxy" /></label>
+                <div class="row-actions"><button type="submit" class="btn btn-wine">ذخیرهٔ تنظیمات</button><button type="button" class="btn btn-gold" id="btnTestTelegram">ارسال پیام آزمایشی</button></div>
+              </form>
+              <div id="tgTestResults" class="mt-12"></div>
+            </div>
+            <div class="card"><div class="card-header"><div class="card-title">تغییر رمز عبور</div></div>
+              <form id="passwordForm" class="stack-form">
+                <label>رمز فعلی<input type="password" id="oldPass" required /></label>
+                <label>رمز جدید<input type="password" id="newPass" required /></label>
+                <button type="submit" class="btn btn-wine">به‌روزرسانی رمز</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="productModal" class="modal hidden"><div class="modal-card"><h3 id="productModalTitle">محصول</h3><form id="productModalForm" class="stack-form"><input type="hidden" id="pmId" /><label>نام<input type="text" id="pmName" required /></label><label>برند<input type="text" id="pmBrand" /></label><div class="row-2"><label>موجودی<input type="text" id="pmStock" /></label><label>حد هشدار<input type="text" id="pmMinStock" value="1.000" /></label></div><div class="row-2"><label>حجم<input type="number" id="pmSize" value="0" /></label><label>قیمت<input type="number" id="pmPrice" value="0" /></label></div><label class="inline-check"><input type="checkbox" id="pmActive" checked /><span>فعال</span></label><div class="row-actions"><button type="submit" class="btn btn-wine">ذخیره</button><button type="button" class="btn btn-outline" id="pmCancel">انصراف</button></div></form></div></div>
+  <div id="zoomModal" class="modal hidden"><div class="modal-card modal-wide"><div class="card-header"><div class="card-title">تمام‌صفحه</div><button class="btn btn-outline btn-sm" id="zoomClose" type="button">بستن</button></div><div id="zoomChartBox" class="chart-box xl"></div></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

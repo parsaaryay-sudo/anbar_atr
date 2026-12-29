@@ -1,0 +1,8 @@
+pywebview==5.4
+openpyxl==3.1.5
+pandas==2.2.3
+jdatetime==5.0.0
+requests==2.32.3
+PySocks==1.7.1
+pytest==8.3.4
+pyinstaller==6.11.1
