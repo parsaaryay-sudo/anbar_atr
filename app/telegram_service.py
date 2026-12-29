@@ -129,7 +129,24 @@ class TelegramService:
         if not chat_ids:
             return [{"chat_id": "-", "ok": False, "error": "هیچ Chat ID ثبت نشده است."}]
         text = f"پیام آزمایشی از انبار عطر ({cfg.get('branch_name', 'شعبه پلاتین')}) — اتصال برقرار است."
-        return [{"chat_id": cid, *dict(zip(("ok", "error"), self._send_with_retry("sendMessage", token, {"chat_id": cid, "text": text}, proxy)))} for cid in chat_ids]
+        return [
+            {
+                "chat_id": cid,
+                **dict(
+                    zip(
+                        ("ok", "error"),
+                        self._send_with_retry(
+                            "sendMessage",
+                            token,
+                            {"chat_id": cid, "text": text},
+                            proxy,
+                        ),
+                    )
+                ),
+            }
+            for cid in chat_ids
+        ]
+
 
     def enqueue_movement(self, movement: dict[str, Any]) -> None:
         self._queue.put({"type": "movement", "movement": movement})
